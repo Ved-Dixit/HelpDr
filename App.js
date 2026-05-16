@@ -1,20 +1,40 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { Provider as PaperProvider } from 'react-native-paper';
+import AppNavigator from './navigation/AppNavigator';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { initDB } from './services/DBLite';
+import { loadData } from './services/QAService';
 
 export default function App() {
+  useEffect(() => {
+    const loadResources = async () => {
+      // Initialize database
+      try {
+        await initDB();
+        console.log('Database initialized successfully');
+      } catch (error) {
+        console.error('Failed to initialize database:', error);
+        // Continue without database - app can still work for remedy search
+      }
+      
+      // Load CSV data
+      try {
+        await loadData();
+        console.log('Data loaded successfully');
+      } catch (error) {
+        console.error('Failed to load CSV data:', error);
+        // Continue with fallback data
+      }
+    };
+    
+    loadResources();
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider>
+      <PaperProvider>
+        <AppNavigator />
+      </PaperProvider>
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
